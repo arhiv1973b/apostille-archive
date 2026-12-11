@@ -1,0 +1,37 @@
+{
+  "ap_code": "BS7XCZF1EUJG3",
+  "security_code": "2013074500114",
+  "sha256_stated": "d5f837a03a1a7689447506d4280da3978efca479acd6187abcf3ce8e0db109ad",
+  "sha256_recomputed": null,
+  "source_filename": "apostille_BS7XCZF1EUJG3_2013074500114 (1).pdf",
+  "extraction_mode": "manual_anchor_pdf_not_opened",
+  "apostille_page": 1,
+  "attached_act_pages": [2, 6],
+  "issued_by": "Mirzac Iuliana",
+  "issuing_office": "ARIJ",
+  "issue_date": "2022-07-15",
+  "document_signer_lat": "Andrei Saracuta",
+  "document_signer": "Андрей Саракуца",
+  "document_capacity": "Заместитель директора Пенитенциарного Учреждения № 13 – Кишинэу, ведущий комиссар юстиции",
+  "document_seal": "PENITENCIARUL NR. 13 – CHIȘINĂU, IDNO 1006601004297",
+  "hcch_1961_mapping": {
+    "instrument": "HCCH Convention of 5 October 1961",
+    "compliance_status": "VIOLATION_ART_5_AND_7B",
+    "field_2": "semnatura indescifrabila",
+    "field_3": "functionar",
+    "violations": [
+      {
+        "articles": ["Art. 4", "Art. 5", "Art. 7(b)"],
+        "type": "OMITTED_SIGNER_AND_CAPACITY",
+        "apostille_field_2": "semnatura indescifrabila",
+        "apostille_field_3": "functionar",
+        "document_signer": "Андрей Саракуца",
+        "document_capacity": "Заместитель директора Пенитенциарного Учреждения № 13 – Кишинэу, ведущий комиссар юстиции",
+        "document_seal": "PENITENCIARUL NR. 13 – CHIȘINĂU, IDNO 1006601004297",
+        "contrast": "PRINTED_IDENTITY_OMITTED_FROM_APOSTILLE",
+        "limbs": {"field_2_not_a_name": true, "field_3_generic_capacity": true},
+        "note": "Competent authority recorded 'semnatura indescifrabila' / 'functionar' despite printed signer name and official capacity in the attached document."
+      }
+    ]
+  }
+}
