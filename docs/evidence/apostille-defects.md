@@ -26,7 +26,7 @@ This makes independent verification (graphological comparison against specimen s
 | `5PWVD5A28PBS8` | 22.09.2022 | Directia de Arhiva | OK (no name) | Sef | ✗ Art. 5 |
 | `DFVMD2FQLW5N3` | 14.12.2022 | Directia de Arhiva | **semnatura indescifrabila** | sef | ✗ Art. 5 |
 | `HQ7X9W62GUJL9` | 20.04.2022 | Penitenciarul Nr.15 | **semnatura indescifrabila** | sef | ✗ Art. 5 |
-| `BS7XCZF1EUJG3` | 15.07.2022 | Directia de Arhiva | **semnatura indescifrabila** | Functionar | ✗ Art. 5 |
+| `BS7XCZF1EUJG3` | 15.07.2022 | Directia de Arhiva | **semnatura indescifrabila** | Functionar | ✗ Art. 4, 5, 7(b) |
 | `4O3WF02QGRCI1` | 30.01.2023 | Directia de Arhiva | **semnatura indescifrabila** | sef | ✗ Art. 5 |
 | `DQ1N892ZFXDI3` | 13.03.2023 | Directia de Arhiva | **semnatura indescifrabila** | Functionar | ✗ Art. 5 |
 | `6R2V5Z4XBZBH8` | 20.07.2022 | Directia de Politie | **semnatura indescifrabila** | sef | ✗ Art. 5 |
@@ -60,4 +60,26 @@ Under Art. 5 Hague Convention, an apostille without legible signatory identifica
 
 ---
 
-*Last updated: 14 March 2026*
+## BS7XCZF1EUJG3 — not SIGNATURE_UNCLEAR
+
+Status: **VIOLATION_ART_5_AND_7B**. Type: **OMITTED_SIGNER_AND_CAPACITY**.
+
+`SIGNATURE_UNCLEAR` is rejected for this file. The certificate does not say that a signature could not be read. Item 2 is the placeholder `semnatura indescifrabila`. Item 3 is the generic `functionar`. The attached act prints both the name and the office.
+
+| | Apostille, page 1 (Mirzac Iuliana, ARIJ, 15.07.2022) | Attached act, pages 2 and 6 |
+|---|---|---|
+| Signer | `semnatura indescifrabila` | Андрей Саракуца (Andrei Saracuta), printed |
+| Capacity | `functionar` | Заместитель директора Пенитенциарного учреждения № 13 – Кишинэу, ведущий комиссар юстиции |
+| Seal | not identified as the signer's office | PENITENCIARUL NR. 13 – CHIȘINĂU, IDNO 1006601004297 |
+
+Security code `2013074500114`. Stated SHA-256 of `apostille_BS7XCZF1EUJG3_2013074500114 (1).pdf`: `d5f837a03a1a7689447506d4280da3978efca479acd6187abcf3ce8e0db109ad` (stated, not recomputed in this commit).
+
+- **Art. 5** — the apostille certifies the signature and the capacity in which the signer acted. A placeholder plus a generic office certifies neither.
+- **Art. 7(b)** — the register must record the name of the person who signed and the capacity. Naming only the authority is allowed only for unsigned documents. This act is signed, and the name is printed on it.
+- **Art. 4** — the certificate must follow the annexed model. Items 2 and 3 of that model are the signer and the capacity. They were filled with non-identifying text.
+
+Node: `nodes/BS7XCZF1EUJG3_hcch1961.json`. Classifier: `scripts/hcch_integrate.py`. Page-1 extractor and page-2+ compare: `scripts/build_apostille_provenance.py`.
+
+---
+
+*Last updated: 11 December 2026*
