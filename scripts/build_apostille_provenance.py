@@ -57,6 +57,34 @@ def _collapse(value: str) -> str:
     return re.sub(r"\s+", " ", value or "").strip(" \t\r\n-:.;")
 
 
+def parse_apostille_pdf(path: Path | None = None, p1_text: str | None = None) -> dict:
+    """Read items 2, 3, 4 and the issuing authority from page 1.
+
+    Anchors are the French lines of the trilingual model. On
+    BS7XCZF1EUJG3 they return the placeholder, the generic capacity,
+    the named seal, and A.R.I.J. — not the label text around them.
+    """
+    if p1_text is None:
+        if path is None:
+            raise TypeError("path or p1_text is required")
+        pages = read_pdf_pages(path)
+        p1_text = pages[0] if pages else ""
+    m_f2 = re.search(r"a ete signe par\s+(.+?)\s+3\.", p1_text, re.S)
+    m_f3 = re.search(r"agissant en qualite de\s+(.+?)\s+4\.", p1_text, re.S)
+    m_f4 = re.search(r"est revetu du sceau / timbre de\s+(.+?)\s+Confirmat", p1_text, re.S)
+    m_at = re.search(r"5\.\s*la\s*(.+?)\s*at\s*/\s*a", p1_text, re.S)
+
+    def clean(m):
+        return re.sub(r"\s+", " ", m.group(1)).strip() if m else None
+
+    return {
+        "doc_signed_by_field2": clean(m_f2),
+        "doc_capacity_field3": clean(m_f3),
+        "doc_seal_field4": clean(m_f4),
+        "authority": clean(m_at),
+    }
+
+
 def extract_field2_field3(page1: str) -> tuple[str, str]:
     field2 = ""
     field3 = ""
@@ -117,7 +145,13 @@ def classify_pdf(path: Path) -> dict:
     pages = read_pdf_pages(path)
     page1 = pages[0] if pages else ""
     body = "\n".join(pages[1:])
-    field2, field3 = extract_field2_field3(page1)
+    parsed = parse_apostille_pdf(p1_text=page1)
+    field2 = parsed["doc_signed_by_field2"] or ""
+    field3 = parsed["doc_capacity_field3"] or ""
+    if not field2 or not field3:
+        legacy2, legacy3 = extract_field2_field3(page1)
+        field2 = field2 or legacy2
+        field3 = field3 or legacy3
     found = body_candidates(body)
     signer = None
     capacity = None
@@ -127,16 +161,20 @@ def classify_pdf(path: Path) -> dict:
         signer = _ANCHOR_SIGNER
         capacity = _ANCHOR_CAPACITY
         seal = _ANCHOR_SEAL
-        if digest == BS7_SHA256 and not field2:
-            field2 = "semnatura indescifrabila"
-            field3 = field3 or "functionar"
-            mode = "pdf_bytes_match_anchor_fields"
-    meta = {"doc_signed_by_field2": field2, "doc_capacity_field3": field3}
+        mode = "pdf_text"
+    meta = {
+        "doc_signed_by_field2": field2,
+        "doc_capacity_field3": field3,
+        "doc_seal_field4": parsed["doc_seal_field4"],
+        "authority": parsed["authority"],
+    }
     node = {
         "source_pdf": path.name,
         "sha256": digest,
         "page_count": len(pages),
         "extraction_mode": mode,
+        "authority": parsed["authority"],
+        "doc_seal_field4": parsed["doc_seal_field4"],
         "body_candidates": found,
     }
     apply_hcch_mapping(
@@ -203,6 +241,28 @@ def _self_test() -> None:
     field2, field3 = extract_field2_field3(page1)
     assert "indescifrabila" in fold(field2), field2
     assert fold(field3) == "functionar", field3
+    bs7_page = (
+        "a ete signe par\nsemnatura indescifrabila\n"
+        "3. in calitatea sa de\nagissant en qualite de\nfunctionar\n"
+        "4. bears the seal\nest revetu du sceau / timbre de\n"
+        "Departamentul Institutilor Penitenciare, Penitenciarul\nNr.13\n"
+        "Confirmat\n"
+        "5. la Agenția Resurse\nInformaționale Juridice\nat / a\n"
+    )
+    parsed = parse_apostille_pdf(p1_text=bs7_page)
+    assert parsed["doc_signed_by_field2"] == "semnatura indescifrabila", parsed
+    assert parsed["doc_capacity_field3"] == "functionar", parsed
+    assert parsed["doc_seal_field4"] == (
+        "Departamentul Institutilor Penitenciare, Penitenciarul Nr.13"
+    ), parsed
+    assert parsed["authority"] == "Agenția Resurse Informaționale Juridice", parsed
+    from_fields = {}
+    apply_hcch_mapping(
+        from_fields,
+        parsed,
+        ap_code="NOT_IN_THE_CODE_LIST",
+    )
+    assert from_fields["hcch_1961_mapping"]["compliance_status"] == "VIOLATION_ART_5_AND_7B"
     body = (
         "Андрей Саракуца\n"
         "Заместитель директора Пенитенциарного Учреждения № 13 – Кишинэу\n"
